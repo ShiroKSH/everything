@@ -180,16 +180,19 @@ export function parseQuickAdd(text, { lists = [], today = todayISO(), ignore = n
   {
     const re = new RegExp(String.raw`(^|\s)#([\p{L}\p{N}_-]+)${B}`, 'giu');
     const blanks = [];
+    let matchedList = false;
     let m;
     while ((m = re.exec(work))) {
       const word = m[2].toLowerCase();
       // The list check runs for every #word — a match must not be lost
       // just because five tags already filled the cap before it.
-      const list = !out.listId && !ignore.has('list')
+      const list = !matchedList
         ? (lists.find((l) => l.name.toLowerCase() === word)
           || lists.find((l) => l.name.toLowerCase().startsWith(word)))
         : null;
       if (list) {
+        matchedList = true;
+        if (ignore.has('list')) continue;
         out.listId = list.id;
         tokens.push({ type: 'list', label: list.name, text: m[0].trim() });
         blanks.push([m.index, m[0].length]);

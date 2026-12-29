@@ -152,6 +152,21 @@ describe('priority and list', () => {
     expect(parse('send report #work').title).toBe('send report');
   });
 
+  it('keeps a dismissed list in the title instead of turning it into a tag', () => {
+    const p = parse('send report #work', { ignore: new Set(['list']) });
+    expect(p.title).toBe('send report #work');
+    expect(p.listId).toBeNull();
+    expect(p.tags).toEqual([]);
+    expect(p.tokens).toEqual([]);
+  });
+
+  it('keeps other tags when dismissing a list matched by prefix', () => {
+    const p = parse('plan #urgent #House #work', { ignore: new Set(['list']) });
+    expect(p.title).toBe('plan #House');
+    expect(p.listId).toBeNull();
+    expect(p.tags).toEqual(['urgent', 'work']);
+  });
+
   it('#words that match no list become tags', () => {
     const p = parse('read #someday');
     expect(p.listId).toBeNull();
